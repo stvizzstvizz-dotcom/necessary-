@@ -1,0 +1,11 @@
+{
+  "expo": {
+    "name": "Necessary",
+    "slug": "necessary-messenger",
+    "version": "1.0.0",
+    "ios": {
+      "bundleIdentifier": "com.necessary.messenger",
+      "supportsTablet": false
+    }
+  }
+}
