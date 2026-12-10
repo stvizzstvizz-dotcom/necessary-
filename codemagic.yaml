@@ -1,0 +1,41 @@
+workflows:
+  ios-unsigned-ipa:
+    name: Build Unsigned IPA (LiveContainer)
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    environment:
+      node: 20
+      xcode: latest
+      cocoapods: default
+    scripts:
+      - name: Install dependencies
+        script: |
+          npm install
+          npx expo install expo-asset
+      - name: Expo Prebuild (iOS)
+        script: |
+          npx expo prebuild --platform ios --clean
+      - name: Install CocoaPods
+        script: |
+          cd ios
+          pod install
+      - name: Build Unsigned .app
+        script: |
+          cd ios
+          xcodebuild \
+            -workspace Necessary.xcworkspace \
+            -scheme Necessary \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+      - name: Package into Necessary.ipa
+        script: |
+          mkdir -p Payload
+          cp -r ios/build/Build/Products/Release-iphoneos/*.app Payload/
+          zip -r Necessary.ipa Payload
+    artifacts:
+      - Necessary.ipa
