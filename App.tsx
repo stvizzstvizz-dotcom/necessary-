@@ -1,3 +1,4 @@
+import 'react-native-url-polyfill/auto';
 import React, { useState, useEffect } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, FlatList, TextInput } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
@@ -9,9 +10,9 @@ import { MessageCircle, Phone, ShoppingBag, Settings, PhoneCall, Video } from 'l
 
 import { ThemeProvider, useTheme } from './src/context/ThemeContext';
 import AuthScreen from './src/screens/AuthScreen';
-import { ChatsScreen } from './src/screens/ChatsScreen';
-import { MarketScreen } from './src/screens/MarketScreen';
-import { SettingsScreen } from './src/screens/SettingsScreen';
+import ChatsScreen from './src/screens/ChatsScreen';
+import MarketScreen from './src/screens/MarketScreen';
+import SettingsScreen from './src/screens/SettingsScreen';
 import { GlassCard } from './src/components/GlassCard';
 import { supabase } from './src/lib/supabase';
 
@@ -131,7 +132,7 @@ const ChatRoom = ({ route, navigation }: any) => {
 };
 
 // Основной контейнер с фоном и вкладками
-const MainTabs = ({ currentUser, setCurrentUser, onLogout }: any) => {
+const MainTabs = () => {
   const { background, liquidGlass, isLight, t } = useTheme();
   const bgColors =
     background.type === 'gradient' ? background.colors : [background.colors[0], background.colors[0]];
@@ -158,13 +159,12 @@ const MainTabs = ({ currentUser, setCurrentUser, onLogout }: any) => {
       >
         <Tab.Screen
           name="ChatsTab"
+          component={ChatsScreen}
           options={{
             title: t('chats'),
             tabBarIcon: ({ color, size }) => <MessageCircle color={color} size={size} />,
           }}
-        >
-          {(props) => <ChatsScreen {...props} currentUser={currentUser} />}
-        </Tab.Screen>
+        />
 
         <Tab.Screen
           name="CallsTab"
@@ -177,32 +177,21 @@ const MainTabs = ({ currentUser, setCurrentUser, onLogout }: any) => {
 
         <Tab.Screen
           name="MarketTab"
+          component={MarketScreen}
           options={{
             title: t('market'),
             tabBarIcon: ({ color, size }) => <ShoppingBag color={color} size={size} />,
           }}
-        >
-          {(props) => (
-            <MarketScreen {...props} currentUser={currentUser} setCurrentUser={setCurrentUser} />
-          )}
-        </Tab.Screen>
+        />
 
         <Tab.Screen
           name="SettingsTab"
+          component={SettingsScreen}
           options={{
             title: t('settings'),
             tabBarIcon: ({ color, size }) => <Settings color={color} size={size} />,
           }}
-        >
-          {(props) => (
-            <SettingsScreen
-              {...props}
-              currentUser={currentUser}
-              setCurrentUser={setCurrentUser}
-              onLogout={onLogout}
-            />
-          )}
-        </Tab.Screen>
+        />
       </Tab.Navigator>
     </LinearGradient>
   );
@@ -233,19 +222,7 @@ export default function App() {
     <ThemeProvider>
       <NavigationContainer>
         <Stack.Navigator screenOptions={{ headerShown: false }}>
-          <Stack.Screen name="Main">
-            {(props) => (
-              <MainTabs
-                {...props}
-                currentUser={currentUser}
-                setCurrentUser={setCurrentUser}
-                onLogout={async () => {
-                  await supabase.auth.signOut();
-                  setCurrentUser(null);
-                }}
-              />
-            )}
-          </Stack.Screen>
+          <Stack.Screen name="Main" component={MainTabs} />
           <Stack.Screen name="ChatRoom" component={ChatRoom} />
         </Stack.Navigator>
       </NavigationContainer>
