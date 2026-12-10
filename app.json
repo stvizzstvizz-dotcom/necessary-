@@ -3,6 +3,7 @@
     "name": "Necessary",
     "slug": "necessary-messenger",
     "version": "1.0.0",
+     "platforms": ["ios"],
     "ios": {
       "bundleIdentifier": "com.necessary.messenger",
       "supportsTablet": false
