@@ -17,7 +17,7 @@ jobs:
           node-version: 20
 
       - name: Install dependencies
-        run: npm install
+        run: npm install && npx expo install expo-asset
 
       - name: Generate native iOS project (Expo Prebuild)
         run: npx expo prebuild --platform ios --clean
@@ -48,7 +48,4 @@ jobs:
           zip -r Necessary.ipa Payload
 
       - name: Upload Necessary.ipa
-        uses: actions/upload-artifact@v4
-        with:
-          name: Necessary-Unsigned-IPA
-          path: Necessary.ipa
+        uses: actions/
