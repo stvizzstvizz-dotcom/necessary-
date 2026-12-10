@@ -5,6 +5,7 @@
     "version": "1.0.0",
     "scheme": "necessary",
     "platforms": ["ios"],
+    "plugins": ["./withSceneDelegate"],
     "ios": {
       "bundleIdentifier": "com.necessary.app",
       "supportsTablet": false
