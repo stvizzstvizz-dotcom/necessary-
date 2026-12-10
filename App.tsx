@@ -8,7 +8,7 @@ import { BlurView } from 'expo-blur';
 import { MessageCircle, Phone, ShoppingBag, Settings, PhoneCall, Video } from 'lucide-react-native';
 
 import { ThemeProvider, useTheme } from './src/context/ThemeContext';
-import { AuthScreen } from './src/screens/AuthScreen';
+import AuthScreen from './src/screens/AuthScreen';
 import { ChatsScreen } from './src/screens/ChatsScreen';
 import { MarketScreen } from './src/screens/MarketScreen';
 import { SettingsScreen } from './src/screens/SettingsScreen';
@@ -211,8 +211,22 @@ const MainTabs = ({ currentUser, setCurrentUser, onLogout }: any) => {
 export default function App() {
   const [currentUser, setCurrentUser] = useState<any>(null);
 
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      if (session?.user) {
+        setCurrentUser(session.user);
+      }
+    });
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      setCurrentUser(session?.user ?? null);
+    });
+
+    return () => subscription.unsubscribe();
+  }, []);
+
   if (!currentUser) {
-    return <AuthScreen onAuthSuccess={setCurrentUser} />;
+    return <AuthScreen />;
   }
 
   return (
@@ -225,7 +239,10 @@ export default function App() {
                 {...props}
                 currentUser={currentUser}
                 setCurrentUser={setCurrentUser}
-                onLogout={() => setCurrentUser(null)}
+                onLogout={async () => {
+                  await supabase.auth.signOut();
+                  setCurrentUser(null);
+                }}
               />
             )}
           </Stack.Screen>
